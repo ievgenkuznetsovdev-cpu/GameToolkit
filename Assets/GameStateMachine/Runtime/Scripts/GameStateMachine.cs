@@ -8,7 +8,7 @@ namespace Core.GameStateMachine.Scripts
         private IExitableState _activeState;
         private IObjectResolver _resolver;
 
-        private bool _isBusy;
+        public bool IsTransitionInProcess { get; private set; }
 
         [Inject]
         public GameStateMachine(IObjectResolver objectResolver)
@@ -24,21 +24,26 @@ namespace Core.GameStateMachine.Scripts
         public async UniTask Enter<TState>() 
             where TState : class, IState
         {
-            _isBusy = true;
+            if (IsTransitionInProcess)
+                await UniTask.WaitUntil(() => !IsTransitionInProcess);
+            
+            IsTransitionInProcess = true;
             var state = await ChangeState<TState>() as IState;
             await state.EnterState();
-            _isBusy = false;
+            IsTransitionInProcess = false;
         }
-
 
         public async UniTask EnterWithPayload<TState, TPayload>(TPayload payload)
             where TState : class, IPayloadState<TPayload> 
             where TPayload : class, IPayload
         {
-            _isBusy = true;
+            if (IsTransitionInProcess)
+                await UniTask.WaitUntil(() => !IsTransitionInProcess);
+            
+            IsTransitionInProcess = true;
             var state = await ChangeState<TState>() as IPayloadState<TPayload>;
             await state.EnterState(payload);
-            _isBusy = false;
+            IsTransitionInProcess = false;
         }
 
         private async UniTask<TState> ChangeState<TState>() where TState : class, IExitableState

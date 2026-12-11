@@ -13,9 +13,7 @@
     "com.[company-name].other-package": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.19.0"
  },
  "keywords": [
-    "state-machine",
-    "vContainer",
-    "UniTask"
+    "state-machine"
   ],
   "author": {
     "name": "Ievgen Kuznetsov",
