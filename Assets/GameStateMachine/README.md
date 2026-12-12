@@ -25,7 +25,7 @@ Add the following to your project's `Packages/manifest.json`:
 ```json
 {
   "dependencies": {
-    "com.ievgen_kuznetsov_dev.gamestatemachine": "https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/GameStateMachine#v0.1.0-alpha",
+    "com.ievgen_kuznetsov_dev.gamestatemachine": "https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/GameStateMachine#v0.1.1",
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
     "jp.hadashikick.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.19.0"
   }
@@ -35,7 +35,7 @@ Add the following to your project's `Packages/manifest.json`:
 Or in Unity: **Window > Package Manager > + > Add package from git URL** and enter:
 
 ```
-https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/GameStateMachine#v0.1.0-alpha
+https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/GameStateMachine#v0.1.1
 ```
 
 ### Via local path (for development)

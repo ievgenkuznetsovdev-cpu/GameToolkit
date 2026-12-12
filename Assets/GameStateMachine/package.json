@@ -1,6 +1,6 @@
 {
   "name": "com.ievgen_kuznetsov_dev.gamestatemachine",
-  "version": "0.1.0-alpha",
+  "version": "0.1.1",
   "displayName": "Game State Machine",
   "description": "Implementation of Game State Machine based on UniTask and VContainer",
   "unity": "2022.3",
