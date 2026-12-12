@@ -27,7 +27,7 @@ Add the following to your project's `Packages/manifest.json`:
   "dependencies": {
     "com.ievgen_kuznetsov_dev.gamestatemachine": "https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/GameStateMachine#v0.1.0-alpha",
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
-    "jp.hadashiki.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.19.0"
+    "jp.hadashikick.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.19.0"
   }
 }
 ```
