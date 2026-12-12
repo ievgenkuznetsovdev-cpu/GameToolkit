@@ -3,7 +3,7 @@ using VContainer;
 
 namespace Core.GameStateMachine.Scripts
 {
-    public class GameStateMachine : IStateMachine
+    public class StateMachine : IStateMachine
     {
         private IExitableState _activeState;
         private IObjectResolver _resolver;
@@ -11,7 +11,7 @@ namespace Core.GameStateMachine.Scripts
         public bool IsTransitionInProcess { get; private set; }
 
         [Inject]
-        public GameStateMachine(IObjectResolver objectResolver)
+        public StateMachine(IObjectResolver objectResolver)
         {
             _resolver = objectResolver;
         }
