@@ -2,22 +2,18 @@
   "name": "com.ievgen_kuznetsov_dev.gamestatemachine",
   "version": "0.1.0-alpha",
   "displayName": "Game State Machine",
-  "description": "Implementation of Game State Machine based on UniTask and vContainer",
-  "unity": "2022.3.62f2",
-  "unityRelease": "0b5",
-  "documentationUrl": "https://example.com/",
-  "changelogUrl": "https://example.com/changelog.html",
-  "licensesUrl": "https://example.com/licensing.html",
+  "description": "Implementation of Game State Machine based on UniTask and VContainer",
+  "unity": "2022.3",
   "dependencies": {
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
-    "com.[company-name].other-package": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.19.0"
- },
- "keywords": [
+    "jp.hadashiki.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.19.0"
+  },
+  "keywords": [
     "state-machine"
   ],
   "author": {
     "name": "Ievgen Kuznetsov",
-    "email": "ievgen.kuznetsov.dev@gmael.com",
+    "email": "ievgen.kuznetsov.dev@gmail.com",
     "url": "https://github.com/ievgenkuznetsovdev-cpu/GameToolkit"
   },
   "samples": [
@@ -25,16 +21,6 @@
       "displayName": "State Change",
       "description": "Example of using State Machine and switching states with and without payload",
       "path": "Samples~/SampleStateChange"
-    },
-    {
-      "displayName": "URP Shaders",
-      "description": "Contains sample shaders for the Universal render pipeline",
-      "path": "Samples~/SamplesUniversalRP"
-    },
-    {
-      "displayName": "Standard RP Shaders",
-      "description": "Contains sample shaders for the Standard render pipeline",
-      "path": "Samples~/SamplesStandard"
     }
   ]
 }
