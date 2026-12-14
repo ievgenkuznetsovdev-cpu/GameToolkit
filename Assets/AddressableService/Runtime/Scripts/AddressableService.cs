@@ -1,137 +1,197 @@
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceProviders;
+using VContainer;
+using VContainer.Unity;
+using Object = UnityEngine.Object;
 
-namespace Core.Utils
+namespace Core.AddressablesService
 {
-    /// <summary>
-    /// Loads Addressable assets asynchronously, caches handles to avoid duplicate loads,
-    /// and supports releasing assets individually or by named scope.
-    ///
-    /// Scope rules:
-    ///   - An asset can be registered under multiple scopes.
-    ///   - ReleaseScope releases every asset that was tracked under that scope
-    ///     and removes them from ALL scope registrations.
-    ///   - Callers that share assets across scopes should ensure only one scope
-    ///     owns the lifetime of each asset.
-    /// </summary>
-    public sealed class AddressableService : IAddressableService
+    public sealed class AddressableService : IAddressableService, IInitializable
     {
-        // address → loaded handle
-        private readonly Dictionary<string, AsyncOperationHandle> _cache = new();
-
-        // scope name → set of addresses belonging to it
-        private readonly Dictionary<string, HashSet<string>> _scopeToKeys = new();
-
-        // -------------------------------------------------------------------------
-        // Load
-        // -------------------------------------------------------------------------
-
-        public UniTask<T> LoadAsync<T>(AssetReference assetReference, string scope = null) where T : class
+        private readonly IObjectResolver _objectResolver;
+        private readonly IRemoteCatalogResolver _remoteCatalogResolver;
+        private readonly AddressableTaskLocker _locker;
+        private readonly AddressableCache _cache;
+        
+        [Inject]
+        public AddressableService(IObjectResolver resolver, IRemoteCatalogResolver remoteCatalogResolver)
         {
-            return LoadAsync<T>(assetReference.RuntimeKey.ToString(), scope);
+            _objectResolver = resolver;
+            _remoteCatalogResolver = remoteCatalogResolver;
+            _locker = new AddressableTaskLocker();
+            _cache = new AddressableCache();
+        }
+        void IInitializable.Initialize()
+        {
+            InitializeAsync(ProgressReadonly<float>.Create(null), CancellationToken.None).Forget();
+        }
+        
+        public async UniTask InitializeAsync(IProgress<float> progress, CancellationToken cancellationToken)
+        {
+            await Addressables.InitializeAsync();
+            progress.Report(0.4f);
+            await _remoteCatalogResolver.InitializeRemoteCatalog(cancellationToken);
+            progress.Report(0.8f);
+            //_queue.Start();
         }
 
-        public async UniTask<T> LoadAsync<T>(string address, string scope = null) where T : class
+        public async UniTask<bool> IsAssetCached(string assetId) =>
+            await _cache.CheckAssetToDownload(assetId);
+
+        public async UniTask<bool> IsAssetExist(string assetId)
         {
-            if (!_cache.TryGetValue(address, out var handle))
+            await _remoteCatalogResolver.WaitForRemoteCatalogInitialization();
+            return Addressables.ResourceLocators.Any(res => res.Keys.Contains(assetId));
+        }
+
+        public async UniTask<Disposable<T>> LoadAsset<T>(string assetId)
+        {
+            var loadTask = new LoadAssetTask<T>(assetId, null, AssetLoadPriority.Immediate);
+            await LoadInternal(assetId, loadTask);
+            var asset = loadTask.Result;
+            return new Disposable<T>(
+                asset, 
+                Addressables.Release);
+        }
+
+        public async UniTask<Disposable<T>> LoadAsset<T>(AssetReference assetReference)
+        {
+            var assetId = assetReference.AssetGUID;
+            var loadTask = new LoadAssetTask<T>(assetReference.SubObjectName, assetReference, AssetLoadPriority.Immediate);
+            await LoadInternal(assetId, loadTask);
+            var asset = loadTask.Result;
+            return new Disposable<T>(
+                asset, 
+                Addressables.Release);
+        }
+
+        public async UniTask<Disposable<GameObject>> CreateObject(string assetId, Transform parent = null)
+        {
+            var task = new LoadAssetTask<GameObject>(assetId, null, AssetLoadPriority.Immediate);
+            await LoadInternal(assetId, task);
+            var loadedAsset = task.Result;
+
+            var instance = Object.Instantiate(loadedAsset, parent);
+            return new Disposable<GameObject>(
+                instance, 
+                (obj) =>
+                {
+                    Object.Destroy(obj);
+                    Addressables.Release(loadedAsset);
+                });
+        }
+
+        public async UniTask<Disposable<GameObject>> CreateObject(AssetReference assetReference, Transform parent = null)
+        {
+            var assetId = assetReference.AssetGUID;
+            var task = new LoadAssetTask<GameObject>(assetReference.SubObjectName, assetReference, AssetLoadPriority.Immediate);
+            await LoadInternal(assetId, task);
+            var loadedAsset = task.Result;
+
+            var instance = Object.Instantiate(loadedAsset, parent);
+            return new Disposable<GameObject>(
+                instance, 
+                (obj) =>
+                {
+                    Object.Destroy(obj);
+                    Addressables.Release(loadedAsset);
+                });
+        }
+
+        public async UniTask<Disposable<T>> CreateComponent<T>(string assetId, Transform parent = null, bool inject = false) where T : MonoBehaviour
+        {
+            var gameObject = await CreateObject(assetId, parent);
+            var result = gameObject.Value.GetComponent<T>();
+            
+            if (inject)
+                _objectResolver.InjectGameObject(gameObject.Value);
+
+            return new Disposable<T>(
+                result, 
+                _ => { gameObject.Dispose(); });
+        }
+
+        public async UniTask<Disposable<T>> CreateComponent<T>(AssetReference assetReference, Transform parent = null, bool inject = false) where T : MonoBehaviour
+        {
+            var gameObject = await CreateObject(assetReference, parent);
+            var result = gameObject.Value.GetComponent<T>();
+            
+            if (inject)
+                _objectResolver.InjectGameObject(gameObject.Value);
+
+            return new Disposable<T>(
+                result, 
+                _ => { gameObject.Dispose(); });
+        }
+        
+        public async UniTask<Disposable<SceneInstance>> LoadSceneAdditive(string assetId)
+        {
+            var task = new LoadSceneTask(assetId, AssetLoadPriority.Immediate);
+            await LoadInternal(assetId, task);
+            var loadedScene = task.Result;
+
+            return new Disposable<SceneInstance>(
+                loadedScene, 
+                _ => { Addressables.UnloadSceneAsync(loadedScene); });
+        }
+
+
+        private async UniTask LoadInternal(string assetId, AssetTaskBase taskBase)
+        {
+            try
             {
-                // Store immediately so concurrent requests for the same address
-                // await the same handle instead of issuing duplicate loads.
-                handle = Addressables.LoadAssetAsync<T>(address);
-                _cache[address] = handle;
+                if (_locker.TryGetValue(assetId, out var loadingTask))
+                    await loadingTask;
+
+                _locker.TryAdd(assetId, taskBase);
+
+                await taskBase.Run();
             }
-
-            if (scope != null)
-                AddToScope(scope, address);
-
-            await handle.ToUniTask();
-
-            if (handle.Status != AsyncOperationStatus.Succeeded)
+            finally
             {
-                Debug.LogError($"[AddressableService] Failed to load asset at address '{address}'.");
-                _cache.Remove(address);
-                RemoveKeyFromAllScopes(address);
-                return null;
+                _locker.TryRemove(assetId, out _);
             }
-
-            return (T)handle.Result;
         }
-
-        // -------------------------------------------------------------------------
-        // Release
-        // -------------------------------------------------------------------------
-
-        public void Release(AssetReference assetReference)
+        
+        private sealed class AddressableTaskLocker : ConcurrentDictionary<string, AssetTaskBase>
         {
-            Release(assetReference.RuntimeKey.ToString());
+        
         }
-
-        public void Release(string address)
+        
+        private sealed class AddressableCache
         {
-            ReleaseKey(address);
-        }
-
-        public void ReleaseScope(string scope)
-        {
-            if (!_scopeToKeys.TryGetValue(scope, out var keys))
-                return;
-
-            // Copy to avoid modifying the set while iterating.
-            foreach (var key in new HashSet<string>(keys))
+            private readonly HashSet<string> _cachedObjects = new();
+        
+            public async UniTask<bool> CheckAssetToDownload(string assetId)
             {
-                ReleaseHandleForKey(key);
-                RemoveKeyFromAllScopes(key);
+                // If asset is pinned to memory, it must be cached
+                if (_cachedObjects.Contains(assetId))
+                    return true;
+
+                try
+                {
+                    var handle = Addressables.GetDownloadSizeAsync(assetId);
+                    var bytesToDownload = await handle;
+                    Addressables.Release(handle);
+
+                    if (bytesToDownload == 0)
+                        _cachedObjects.Add(assetId);
+
+                    return bytesToDownload <= 0;
+                }
+                catch (Exception e)
+                {
+                    Debug.unityLogger.LogError(nameof(AddressableCache), $"Exception: {e.Message}");
+                    return false;
+                }
             }
-
-            _scopeToKeys.Remove(scope);
-        }
-
-        public void ReleaseAll()
-        {
-            foreach (var handle in _cache.Values)
-                Addressables.Release(handle);
-
-            _cache.Clear();
-            _scopeToKeys.Clear();
-        }
-
-        // -------------------------------------------------------------------------
-        // Helpers
-        // -------------------------------------------------------------------------
-
-        private void AddToScope(string scope, string key)
-        {
-            if (!_scopeToKeys.TryGetValue(scope, out var keys))
-            {
-                keys = new HashSet<string>();
-                _scopeToKeys[scope] = keys;
-            }
-
-            keys.Add(key);
-        }
-
-        private void ReleaseKey(string key)
-        {
-            ReleaseHandleForKey(key);
-            RemoveKeyFromAllScopes(key);
-        }
-
-        private void ReleaseHandleForKey(string key)
-        {
-            if (!_cache.TryGetValue(key, out var handle))
-                return;
-
-            Addressables.Release(handle);
-            _cache.Remove(key);
-        }
-
-        private void RemoveKeyFromAllScopes(string key)
-        {
-            foreach (var keys in _scopeToKeys.Values)
-                keys.Remove(key);
         }
     }
 }

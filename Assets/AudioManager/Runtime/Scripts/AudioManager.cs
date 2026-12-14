@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Core.Utils;
+using Core.AddressablesService;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -22,12 +22,12 @@ namespace Core.AudioManager
         private Dictionary<AudioType, float> _volumes = new Dictionary<AudioType, float>();
         private float _masterVolume = 1f;
         private bool _isInitialized;
-        private IAddressableService _addressableService;
+        //private IAddressableService _addressableService;
 
         [Inject]
         public void Construct(IAddressableService addressableService)
         {
-            _addressableService = addressableService;
+            //_addressableService = addressableService;
             InitializeAsync().Forget();
         }
 
@@ -44,8 +44,8 @@ namespace Core.AudioManager
         private void Awake() =>
             DontDestroyOnLoad(this);
 
-        private void OnDestroy() =>
-            _addressableService.ReleaseScope(AddressableScope);
+        //private void OnDestroy() =>
+            //_addressableService.ReleaseScope(AddressableScope);
 
         public void ChangeMasterVolume(float volume)
         {
@@ -81,8 +81,8 @@ namespace Core.AudioManager
         {
             foreach (var clipSettings in _audioClipsHolder.AudioClips)
             {
-                var clip =  await _addressableService.LoadAsync<AudioClip>(clipSettings.AudioClipReference, AddressableScope);
-                _audioClips.Add(clipSettings.AudioClipName, clip);
+                //var clip =  await _addressableService.LoadAsync<AudioClip>(clipSettings.AudioClipReference, AddressableScope);
+                //_audioClips.Add(clipSettings.AudioClipName, clip);
                 _audioSettings.Add(clipSettings.AudioClipName, clipSettings);
             }
         }
