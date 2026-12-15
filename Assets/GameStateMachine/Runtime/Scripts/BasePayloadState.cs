@@ -1,6 +1,6 @@
 ﻿using Cysharp.Threading.Tasks;
 
-namespace Core.GameStateMachine.Scripts
+namespace IKDev.Core.GameStateMachine.Scripts
 {
     public abstract class BasePayloadState<TPayload> : IPayloadState<TPayload> where TPayload : IPayload
     {

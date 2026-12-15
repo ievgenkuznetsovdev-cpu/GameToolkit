@@ -2,7 +2,7 @@
 using UnityEngine;
 using VContainer;
 
-namespace Core.GameStateMachine.Scripts
+namespace IKDev.Core.GameStateMachine.Scripts
 {
     public class StateMachine : IStateMachine
     {

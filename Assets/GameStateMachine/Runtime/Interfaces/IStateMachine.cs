@@ -1,7 +1,7 @@
 ﻿using Cysharp.Threading.Tasks;
 using VContainer;
 
-namespace Core.GameStateMachine
+namespace IKDev.Core.GameStateMachine
 {
     public interface IStateMachine
     {
