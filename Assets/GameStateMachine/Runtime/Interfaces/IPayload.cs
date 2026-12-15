@@ -1,4 +1,4 @@
-﻿namespace Core.GameStateMachine
+﻿namespace IKDev.Core.GameStateMachine
 {
     public interface IPayload
     {

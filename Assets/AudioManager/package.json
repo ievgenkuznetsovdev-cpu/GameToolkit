@@ -1,0 +1,25 @@
+{
+  "name": "com.ievgen_kuznetsov_dev.audiomanager",
+  "version": "0.1.0",
+  "displayName": "Audio Manager",
+  "description": "Audio management system with Addressables-based clip loading, audio groups, and mixer routing, built on UniTask and VContainer",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
+    "jp.hadashikick.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.19.0",
+    "com.unity.addressables": "1.21.21",
+    "com.ievgen_kuznetsov_dev.addressableservice": "https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/AddressableService#addressable-service/v0.1.0"
+  },
+  "keywords": [
+    "audio",
+    "sound",
+    "music",
+    "audio-manager",
+    "addressables"
+  ],
+  "author": {
+    "name": "Ievgen Kuznetsov",
+    "email": "ievgen.kuznetsov.dev@gmail.com",
+    "url": "https://github.com/ievgenkuznetsovdev-cpu/GameToolkit"
+  }
+}

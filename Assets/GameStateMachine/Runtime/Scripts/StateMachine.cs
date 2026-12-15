@@ -1,12 +1,14 @@
 ﻿using Cysharp.Threading.Tasks;
+using UnityEngine;
 using VContainer;
 
-namespace Core.GameStateMachine.Scripts
+namespace IKDev.Core.GameStateMachine.Scripts
 {
     public class StateMachine : IStateMachine
     {
+        private readonly IObjectResolver _resolver;
+        
         private IExitableState _activeState;
-        private IObjectResolver _resolver;
 
         public bool IsTransitionInProcess { get; private set; }
 
@@ -16,11 +18,6 @@ namespace Core.GameStateMachine.Scripts
             _resolver = objectResolver;
         }
 
-        public void SetResolver(IObjectResolver resolver)
-        {
-            _resolver = resolver;
-        }
-        
         public async UniTask Enter<TState>() 
             where TState : class, IState
         {
@@ -28,7 +25,14 @@ namespace Core.GameStateMachine.Scripts
                 await UniTask.WaitUntil(() => !IsTransitionInProcess);
             
             IsTransitionInProcess = true;
-            var state = await ChangeState<TState>() as IState;
+            var state = await ChangeState<TState>() as IState;           
+            if (state == null)
+            {
+                IsTransitionInProcess = false;
+                Debug.LogError($"Couldn't change state because {nameof(TState)} is not available!");
+                return;
+            }
+            
             await state.EnterState();
             IsTransitionInProcess = false;
         }
@@ -42,6 +46,13 @@ namespace Core.GameStateMachine.Scripts
             
             IsTransitionInProcess = true;
             var state = await ChangeState<TState>() as IPayloadState<TPayload>;
+            if (state == null)
+            {
+                IsTransitionInProcess = false;
+                Debug.LogError($"Couldn't change state because {nameof(TState)} is not available!");
+                return;
+            }
+            
             await state.EnterState(payload);
             IsTransitionInProcess = false;
         }
@@ -54,8 +65,24 @@ namespace Core.GameStateMachine.Scripts
             _activeState = GetState<TState>();
             return _activeState as TState;
         }
-        
-        private IExitableState GetState<TState>() where TState : IExitableState 
-            => _resolver.Resolve<TState>();
+
+        private IExitableState GetState<TState>() where TState : IExitableState
+        {
+            if (_resolver == null)
+            {
+                Debug.LogError("IObjectResolver is null!");
+                return null;
+            }
+
+            try
+            {
+                return _resolver.Resolve<TState>();
+            }
+            catch (VContainerException e)
+            {
+                Debug.LogException(e);
+                return null;
+            }
+        }
     }
 }

@@ -1,6 +1,6 @@
 {
   "name": "com.ievgen_kuznetsov_dev.gamestatemachine",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "displayName": "Game State Machine",
   "description": "Implementation of Game State Machine based on UniTask and VContainer",
   "unity": "2022.3",
@@ -21,6 +21,11 @@
       "displayName": "State Change",
       "description": "Example of using State Machine and switching states with and without payload",
       "path": "Samples~/SampleStateChange"
+    },
+    {
+      "displayName": "Local State Machine",
+      "description": "Example of using StateMachineLocal with multiple independent instances in a HorizontalLayoutGroup",
+      "path": "Samples~/SampleLocalStateMachine"
     }
   ]
 }

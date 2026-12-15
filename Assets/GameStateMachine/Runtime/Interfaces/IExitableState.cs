@@ -1,6 +1,6 @@
 ﻿using Cysharp.Threading.Tasks;
 
-namespace Core.GameStateMachine
+namespace IKDev.Core.GameStateMachine
 {
     public interface IExitableState
     {
