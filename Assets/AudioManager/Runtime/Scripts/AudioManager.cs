@@ -48,7 +48,7 @@ namespace IKDev.Core.AudioManager
         public void UnloadAudioGroup(AudioGroupHolder audioGroup) =>
             _clipCache.UnloadAudioGroup(audioGroup);
 
-        public void PlaySound(string audioName, AudioSource audioSource = null)
+        public void PlaySound(string audioName, AudioSource audioSource = null, AudioClipSettings audioSettings = null)
         {
             if (!_clipCache.TryGetClip(audioName, out var clip, out var settings))
             {
@@ -58,7 +58,11 @@ namespace IKDev.Core.AudioManager
 
             var audioType = _clipCache.GetAudioType(audioName);
             if (_audioPlayers.TryGetValue(audioType, out var player))
-                player.PlaySound(audioName, clip, settings, audioSource);
+                player.PlaySound(
+                    audioName, 
+                    clip, 
+                    audioSettings ?? settings, 
+                    audioSource);
         }
 
         public void PlayMusic(string audioName)
