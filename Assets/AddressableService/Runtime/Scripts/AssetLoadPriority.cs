@@ -1,4 +1,4 @@
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public enum AssetLoadPriority
     {

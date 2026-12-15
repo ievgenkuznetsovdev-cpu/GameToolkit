@@ -11,7 +11,7 @@ using VContainer;
 using VContainer.Unity;
 using Object = UnityEngine.Object;
 
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public sealed class AddressableService : IAddressableService, IInitializable
     {
@@ -39,7 +39,7 @@ namespace Core.AddressablesService
             progress.Report(0.4f);
             await _remoteCatalogResolver.InitializeRemoteCatalog(cancellationToken);
             progress.Report(0.8f);
-            //_queue.Start();
+            // do Preload here
         }
 
         public async UniTask<bool> IsAssetCached(string assetId) =>
@@ -171,7 +171,7 @@ namespace Core.AddressablesService
         
             public async UniTask<bool> CheckAssetToDownload(string assetId)
             {
-                // If asset is pinned to memory, it must be cached
+                // If asset is already in memory, it must've been cached
                 if (_cachedObjects.Contains(assetId))
                     return true;
 

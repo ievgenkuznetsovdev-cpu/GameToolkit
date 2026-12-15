@@ -6,7 +6,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public sealed class LoadSceneTask : AssetTaskBase
     {

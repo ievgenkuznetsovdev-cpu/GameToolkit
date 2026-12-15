@@ -1,7 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public sealed class DummyRemoteCatalogResolver : IRemoteCatalogResolver
     {

@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public abstract class AssetTaskBase
     {

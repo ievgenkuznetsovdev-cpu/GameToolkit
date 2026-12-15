@@ -1,6 +1,6 @@
 using System;
 
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public class ProgressReadonly<T> : IProgress<T> where T : struct, IComparable
     {

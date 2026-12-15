@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace Core.GameStateMachine.Scripts
+namespace IKDev.Core.GameStateMachine.Scripts
 {
     public class StateMachineLocal : ILocalStateMachine
     {        

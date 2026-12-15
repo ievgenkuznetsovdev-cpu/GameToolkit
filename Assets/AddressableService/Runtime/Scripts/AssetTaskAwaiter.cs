@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public sealed class AssetTaskAwaiter : INotifyCompletion
     {

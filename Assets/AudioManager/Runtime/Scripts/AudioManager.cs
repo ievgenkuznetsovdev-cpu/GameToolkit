@@ -1,101 +1,99 @@
 using System;
 using System.Collections.Generic;
-using Core.AddressablesService;
+using IKDev.Core.AddressablesService;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Audio;
 using VContainer;
 
-namespace Core.AudioManager
+namespace IKDev.Core.AudioManager
 {
-    public class AudioManager : MonoBehaviour
+    public class AudioManager : MonoBehaviour,IDisposable
     {
-        private const string AddressableScope = "AudioManager";
-        [SerializeField] private AudioClipsHolder _audioClipsHolder;
-        [SerializeField] private AudioMixer _audioMixer;
+        public static AudioManager Instance;
         
-        private const string MasterVolumeParam = "MasterVolume";
+        [SerializeField] private AudioManagerSettings _settings;
+        [SerializeField] private AudioMixer _audioMixer;
 
-        private Dictionary<string, AudioClipData> _audioSettings = new Dictionary<string, AudioClipData>();
+        private AudioClipCache _clipCache;
         private Dictionary<AudioType, AudioPlayer> _audioPlayers = new Dictionary<AudioType, AudioPlayer>();
-        private Dictionary<string, AudioClip> _audioClips = new Dictionary<string, AudioClip>();
-        private Dictionary<AudioType, float> _volumes = new Dictionary<AudioType, float>();
-        private float _masterVolume = 1f;
-        private bool _isInitialized;
-        //private IAddressableService _addressableService;
+        
+        public bool IsInitialized { get; private set; }
 
         [Inject]
         public void Construct(IAddressableService addressableService)
         {
-            //_addressableService = addressableService;
+            _clipCache = new AudioClipCache(addressableService);
             InitializeAsync().Forget();
         }
 
         private async UniTask InitializeAsync()
         {
-            _isInitialized = false;
+            IsInitialized = false;
 
-            await UniTask.WhenAll(
-                CreateAudioPlayers(),
-                PreloadAudioFiles());
-            
-            _isInitialized = true;
-        }
-        private void Awake() =>
-            DontDestroyOnLoad(this);
+            await CreateAudioPlayers();
 
-        //private void OnDestroy() =>
-            //_addressableService.ReleaseScope(AddressableScope);
-
-        public void ChangeMasterVolume(float volume)
-        {
-            _masterVolume = volume;
-            _audioMixer.SetFloat(MasterVolumeParam, Mathf.Log10(Mathf.Clamp(volume, 0.0001f, 1f)) * 20f);
-        }
-
-        public float GetMasterVolume() => _masterVolume;
-
-        public float GetVolume(AudioType audioType) =>
-            _volumes.TryGetValue(audioType, out var v) ? v : 1f;
-
-        public void ChangeVolume(float volume, AudioType audioType)
-        {
-            _volumes[audioType] = volume;
-            _audioPlayers[audioType].SetVolume(volume);
+            IsInitialized = true;
         }
         
-        public void PlaySound(string audioName)
+        private void Awake()
         {
-            var audioSettings = _audioSettings[audioName];
-            var audioClip = _audioClips[audioName];
-            _audioPlayers[audioSettings.AudioType].PlaySound(audioClip, audioSettings);
+            DontDestroyOnLoad(this);
+            Instance = this;
+        }
+
+        public async UniTask LoadAudioGroup(AudioGroupHolder audioGroup) =>
+            await _clipCache.LoadAudioGroup(audioGroup);
+
+        public void UnloadAudioGroup(AudioGroupHolder audioGroup) =>
+            _clipCache.UnloadAudioGroup(audioGroup);
+
+        public void PlaySound(string audioName, AudioSource audioSource = null)
+        {
+            if (!_clipCache.TryGetClip(audioName, out var clip, out var settings))
+            {
+                Debug.LogWarning($"Audio clip '{audioName}' not found in cache.");
+                return;
+            }
+
+            var audioType = _clipCache.GetAudioType(audioName);
+            if (_audioPlayers.TryGetValue(audioType, out var player))
+                player.PlaySound(audioName, clip, settings, audioSource);
         }
 
         public void PlayMusic(string audioName)
         {
-            var audioClip = _audioClips[audioName];
-            _audioPlayers[AudioType.Music].PlaySound(audioClip, _audioSettings[audioName]);
+            if (!_clipCache.TryGetClip(audioName, out var clip, out var settings))
+            {
+                Debug.LogWarning($"Audio clip '{audioName}' not found in cache.");
+                return;
+            }
+
+            if (_audioPlayers.TryGetValue(AudioType.Music, out var player))
+                player.PlaySound(audioName, clip, settings);
         }
 
-        private async UniTask PreloadAudioFiles()
+        public void StopSound(string audioName)
         {
-            foreach (var clipSettings in _audioClipsHolder.AudioClips)
-            {
-                //var clip =  await _addressableService.LoadAsync<AudioClip>(clipSettings.AudioClipReference, AddressableScope);
-                //_audioClips.Add(clipSettings.AudioClipName, clip);
-                _audioSettings.Add(clipSettings.AudioClipName, clipSettings);
-            }
+            foreach (var player in _audioPlayers.Values)
+                player.StopSound(audioName);
+        }
+
+        public void StopAllSounds()
+        {
+            foreach (var player in _audioPlayers.Values)
+                player.StopAllSounds();
         }
 
         private async UniTask CreateAudioPlayers()
         {
             _audioPlayers = new Dictionary<AudioType, AudioPlayer>();
-            foreach (var playerConfig in _audioClipsHolder.AudioPlayerConfigs)
+            foreach (var playerConfig in _settings.AudioPlayerConfigs)
             {
                 var audioPlayerObject = new GameObject($"AudioPlayer_{playerConfig.AudioType.ToString()}");
                 DontDestroyOnLoad(audioPlayerObject);
-                audioPlayerObject.transform.SetParent(audioPlayerObject.transform);
-                
+                audioPlayerObject.transform.SetParent(transform);
+
                 var player = audioPlayerObject.AddComponent<AudioPlayer>();
                 player.Initialize(playerConfig.DefaultSources, playerConfig.AudioMixerGroup);
                 _audioPlayers.Add(playerConfig.AudioType, player);
@@ -104,7 +102,9 @@ namespace Core.AudioManager
             await UniTask.Yield();
         }
 
-        public void PlayClick() =>
-            PlaySound("Click");
+        public void Dispose()
+        {
+            _clipCache?.Dispose();
+        }
     }
 }

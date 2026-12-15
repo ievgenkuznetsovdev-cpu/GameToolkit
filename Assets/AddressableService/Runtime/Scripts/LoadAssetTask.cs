@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public sealed class LoadAssetTask<T> : AssetTaskBase
     {

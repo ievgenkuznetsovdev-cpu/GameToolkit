@@ -1,9 +1,8 @@
 ﻿using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Audio;
 
-namespace Core.AudioManager
+namespace IKDev.Core.AudioManager
 {
     public class AudioPlayer : MonoBehaviour
     {
@@ -20,7 +19,7 @@ namespace Core.AudioManager
             _audioMixerGroup = audioMixerGroup;
             for (var i = 0; i < audioSourcesCount; i++)
             {
-                var audioSource = this.AddComponent<AudioSource>();
+                var audioSource = gameObject.AddComponent<AudioSource>();
                 audioSource.outputAudioMixerGroup = _audioMixerGroup;
                 _audioSources.Add(audioSource);
                 _audioClipNames.Add(string.Empty);
@@ -36,22 +35,30 @@ namespace Core.AudioManager
             }
         }
 
-        public void PlaySound(AudioClip audioClip, AudioClipData settings)
+        public void PlaySound(string clipName, AudioClip audioClip, AudioClipSettings settings, AudioSource audioSource = null)
         {
-            if (_audioSources.Count == 0)
+            AudioSource activeAudioSource;
+            if (audioSource != null)
+            {
+                activeAudioSource = audioSource;
+            }
+            else if (_audioSources.Count > 0)
+            {
+               activeAudioSource = _audioSources[_currentAudioSourceIndex];
+               _audioClipNames[_currentAudioSourceIndex] = clipName;
+               _currentAudioSourceIndex++;
+            }
+            else
             {
                 Debug.LogError("Trying to play an audio clip but there are no audio sources.");
                 return;
             }
 
-            var activeAudioSource = _audioSources[_currentAudioSourceIndex];
             activeAudioSource.loop = settings.Loop;
-            activeAudioSource.pitch = settings.RandomPitch ? settings.GetRandomPitch() : 1f;
+            activeAudioSource.pitch = settings.GetPitch();
             activeAudioSource.clip = audioClip;
             activeAudioSource.Play();
 
-            _audioClipNames[_currentAudioSourceIndex] = settings.AudioClipName;
-            _currentAudioSourceIndex++;
             if (_currentAudioSourceIndex >= _audioClipNames.Count)
                 _currentAudioSourceIndex = 0;
         }

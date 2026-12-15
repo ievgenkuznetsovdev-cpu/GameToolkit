@@ -1,6 +1,6 @@
 using System;
 
-namespace Core.AddressablesService
+namespace IKDev.Core.AddressablesService
 {
     public sealed class Disposable<T> : IDisposable
     {
