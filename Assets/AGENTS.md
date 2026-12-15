@@ -42,3 +42,9 @@ Assets/<ModuleName>/
 3. Create assembly definitions for Runtime, Editor, and Tests.
 4. Add `CHANGELOG.md` with initial entry.
 5. Keep interfaces in `Runtime/Interfaces/`, implementations in `Runtime/Scripts/`.
+
+## AI Tooling
+
+- [Commands](../.claude/commands/README.md) — slash commands for common tasks
+- [Skills](../.claude/skills/README.md) — reusable skill definitions
+- [Agents](../.claude/agents/README.md) — custom agent definitions
