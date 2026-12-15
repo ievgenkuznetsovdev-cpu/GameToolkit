@@ -30,7 +30,7 @@ Add the following to your project's `Packages/manifest.json`:
 ```json
 {
   "dependencies": {
-    "com.ievgen_kuznetsov_dev.addressableservice": "https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/AddressableService#v0.1.0",
+    "com.ievgen_kuznetsov_dev.addressableservice": "https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/AddressableService#addressable-service/v0.1.0",
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
     "jp.hadashikick.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.19.0",
     "com.unity.addressables": "1.21.21"
@@ -41,7 +41,7 @@ Add the following to your project's `Packages/manifest.json`:
 Or in Unity: **Window > Package Manager > + > Add package from git URL** and enter:
 
 ```
-https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/AddressableService#v0.1.0
+https://github.com/ievgenkuznetsovdev-cpu/GameToolkit.git?path=Assets/AddressableService#addressable-service/v0.1.0
 ```
 
 ### Via local path (for development)
